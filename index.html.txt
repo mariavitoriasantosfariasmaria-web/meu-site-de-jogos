@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loja de Jogos - Venda Online</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <h1>🎮 Loja de Jogos Épicos</h1>
+        <nav>
+            <a href="#catalogo">Catálogo</a>
+            <a href="#carrinho" onclick="mostrarCarrinho()">Carrinho (<span id="contador-carrinho">0</span>)</a>
+        </nav>
+    </header>
+
+    <section id="catalogo">
+        <h2>Catálogo de Jogos</h2>
+        <div class="filtros">
+            <button onclick="filtrar('todos')">Todos</button>
+            <button onclick="filtrar('acao')">Ação</button>
+            <button onclick="filtrar('rpg')">RPG</button>
+            <button onclick="filtrar('corrida')">Corrida</button>
+        </div>
+        <div id="jogos-container">
+            <div class="jogo" data-categoria="acao">
+                <img src="https://via.placeholder.com/200x150?text=Aventura+Epica" alt="Aventura Épica">
+                <h3>Aventura Épica</h3>
+                <p>Preço: R$ 49,99</p>
+                <button onclick="adicionarAoCarrinho('Aventura Épica', 49.99)">Adicionar ao Carrinho</button>
+                <button onclick="mostrarDetalhes('Aventura Épica', 'Um jogo de ação cheio de aventuras!')">Detalhes</button>
+            </div>
+            <div class="jogo" data-categoria="rpg">
+                <img src="https://via.placeholder.com/200x150?text=RPG+Fantasia" alt="RPG Fantasia">
+                <h3>RPG Fantasia</h3>
+                <p>Preço: R$ 59,99</p>
+                <button onclick="adicionarAoCarrinho('RPG Fantasia', 59.99)">Adicionar ao Carrinho</button>
+                <button onclick="mostrarDetalhes('RPG Fantasia', 'Viva uma história épica em um mundo mágico!')">Detalhes</button>
+            </div>
+            <div class="jogo" data-categoria="corrida">
+                <img src="https://via.placeholder.com/200x150?text=Corrida+Veloz" alt="Corrida Veloz">
+                <h3>Corrida Veloz</h3>
+                <p>Preço: R$ 39,99</p>
+                <button onclick="adicionarAoCarrinho('Corrida Veloz', 39.99)">Adicionar ao Carrinho</button>
+                <button onclick="mostrarDetalhes('Corrida Veloz', 'Acelere em pistas incríveis!')">Detalhes</button>
+            </div>
+            <div class="jogo" data-categoria="acao">
+                <img src="https://via.placeholder.com/200x150?text=Tiro+ao+Alvo" alt="Tiro ao Alvo">
+                <h3>Tiro ao Alvo</h3>
+                <p>Preço: R$ 29,99</p>
+                <button onclick="adicionarAoCarrinho('Tiro ao Alvo', 29.99)">Adicionar ao Carrinho</button>
+                <button onclick="mostrarDetalhes('Tiro ao Alvo', 'Precisão e ação em um jogo de tiro!')">Detalhes</button>
+            </div>
+            <div class="jogo" data-categoria="rpg">
+                <img src="https://via.placeholder.com/200x150?text=Mundo+Magico" alt="Mundo Mágico">
+                <h3>Mundo Mágico</h3>
+                <p>Preço: R$ 69,99</p>
+                <button onclick="adicionarAoCarrinho('Mundo Mágico', 69.99)">Adicionar ao Carrinho</button>
+                <button onclick="mostrarDetalhes('Mundo Mágico', 'Explore reinos mágicos e lute contra dragões!')">Detalhes</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="modal-detalhes" class="modal">
+        <div class="modal-conteudo">
+            <span class="fechar" onclick="fecharModal()">&times;</span>
+            <h2 id="modal-titulo"></h2>
+            <p id="modal-descricao"></p>
+        </div>
+    </div>
+
+    <section id="carrinho" style="display: none;">
+        <h2>Carrinho de Compras</h2>
+        <ul id="itens-carrinho"></ul>
+        <p>Total: R$ <span id="total">0.00</span></p>
+        <button onclick="finalizarCompra()">Finalizar Compra</button>
+    </section>
+
+    <footer>
+        <p>&copy; 2023 Loja de Jogos. Feito com ❤️ por IA. | <a href="#">Política de Privacidade</a></p>
+    </footer>
+
+    <script>
+        let carrinho = [];
+        let total = 0;
+
+        function adicionarAoCarrinho(nome, preco) {
+            carrinho.push({ nome, preco });
+            total += preco;
+            atualizarCarrinho();
+            alert(`${nome} adicionado ao carrinho!`);
+        }
+
+        function atualizarCarrinho() {
+            const lista = document.getElementById('itens-carrinho');
+            lista.innerHTML = '';
+            carrinho.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.textContent = `${item.nome} - R$ ${item.preco.toFixed(2)}`;
+                const removerBtn = document.createElement('button');
+                removerBtn.textContent = 'Remover';
+                removerBtn.onclick = () => removerDoCarrinho(index);
+                li.appendChild(removerBtn);
+                lista.appendChild(li);
+            });
+            document.getElementById('total').textContent = total.toFixed(2);
+            document.getElementById('contador-carrinho').textContent = carrinho.length;
+        }
+
+        function removerDoCarrinho(index) {
+            total -= carrinho[index].preco;
+            carrinho.splice(index, 1);
+            atualizarCarrinho();
+        }
+
+        function mostrarCarrinho() {
+            document.getElementById('carrinho').style.display = 'block';
+        }
+
+        function finalizarCompra() {
+            if (carrinho.length === 0) {
+                alert('Carrinho vazio!');
+            } else {
+                alert(`Compra finalizada! Total: R$ ${total.toFixed(2)}. (Integre Stripe para pagamentos reais.)`);
+                carrinho = [];
+                total = 0;
+                atualizarCarrinho();
+            }
+        }
+
+        function filtrar(categoria) {
+            const jogos = document.querySelectorAll('.jogo');
+            jogos.forEach(jogo => {
+                if (categoria === 'todos' || jogo.dataset.categoria === categoria) {
+                    jogo.style.display = 'block';
+                } else {
+                    jogo.style.display = 'none';
+                }
+            });
+        }
+
+        function mostrarDetalhes(titulo, descricao) {
+            document.getElementById('modal-titulo').textContent = titulo;
+            document.getElementById('modal-descricao').textContent = descricao;
+            document.getElementById('modal-detalhes').style.display = 'block';
+        }
+
+        function fecharModal() {
+            document.getElementById('modal-detalhes').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
